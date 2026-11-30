@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 /*
  * Copyright (C) 2025 The FlorisBoard Contributors
  *
@@ -14,8 +16,6 @@
  * limitations under the License.
  */
 
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     id(libs.plugins.agp.library.get().pluginId)
     `lunabee-publish`
@@ -29,6 +29,16 @@ val projectCompileSdk: String by project
 version = Versions.fullVersion
 description = "FlorisBoard Android library"
 group = "studio.lunabee.florisboard"
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+        freeCompilerArgs.set(listOf(
+            "-opt-in=kotlin.contracts.ExperimentalContracts",
+            "-Xwhen-guards",
+        ))
+    }
+}
 
 android {
     namespace = "org.florisboard.lib.android"
@@ -63,17 +73,8 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
-        freeCompilerArgs = listOf(
-            "-opt-in=kotlin.contracts.ExperimentalContracts",
-        )
-    }
-}
-
 dependencies {
-    implementation(project(":lib:kotlin"))
+    implementation(projects.lib.kotlin)
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.serialization.json)
 }

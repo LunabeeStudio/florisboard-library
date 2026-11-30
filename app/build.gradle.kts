@@ -16,7 +16,6 @@
 
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeFeatureFlag
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.io.ByteArrayOutputStream
 
 version = Versions.fullVersion
 description = "FlorisBoard fork as library for oneSafe6 K"
@@ -35,6 +34,17 @@ plugins {
 val projectMinSdk: String by project
 val projectCompileSdk: String by project
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
+        freeCompilerArgs.set(listOf(
+            "-opt-in=kotlin.contracts.ExperimentalContracts",
+            "-Xjvm-default=all-compatibility",
+            "-Xwhen-guards",
+        ))
+    }
+}
+
 android {
     namespace = "dev.patrickgold.florisboard"
     compileSdk = projectCompileSdk.toInt()
@@ -45,6 +55,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    ksp {
+        arg("room.schemaLocation", "$projectDir/schemas")
+        arg("room.incremental", "true")
+        arg("room.expandProjection", "true")
+    }
+
     defaultConfig {
         minSdk = projectMinSdk.toInt()
 
@@ -53,18 +69,12 @@ android {
         val appId = "dev.patrickgold.florisboard"
         manifestPlaceholders["applicationId"] = appId
 
-        buildConfigField("String", "BUILD_COMMIT_HASH", "\"${getGitCommitHash()}\"")
+        buildConfigField("String", "BUILD_COMMIT_HASH", "\"${getGitCommitHash().get()}\"")
         buildConfigField("String", "FLADDONS_API_VERSION", "\"v~draft2\"")
         buildConfigField("String", "FLADDONS_STORE_URL", "\"beta.addons.florisboard.org\"")
         buildConfigField("String", "APPLICATION_ID", "\"$appId\"")
         buildConfigField("int", "VERSION_CODE", "90")
         buildConfigField("String", "VERSION_NAME", "\"$version\"")
-
-        ksp {
-            arg("room.schemaLocation", "$projectDir/schemas")
-            arg("room.incremental", "true")
-            arg("room.expandProjection", "true")
-        }
 
         sourceSets {
             maybeCreate("main").apply {
@@ -135,6 +145,7 @@ kotlin {
         freeCompilerArgs = listOf(
             "-opt-in=kotlin.contracts.ExperimentalContracts",
             "-Xjvm-default=all-compatibility",
+            "-Xwhen-guards",
         )
     }
 }
@@ -180,31 +191,29 @@ dependencies {
     implementation(libs.patrickgold.jetpref.datastore.ui)
     implementation(libs.patrickgold.jetpref.material.ui)
 
-    implementation(project(":lib:android"))
-    implementation(project(":lib:color"))
-    implementation(project(":lib:compose"))
-    implementation(project(":lib:kotlin"))
-    implementation(project(":lib:native"))
-    implementation(project(":lib:snygg"))
+    implementation(projects.lib.android)
+    implementation(projects.lib.color)
+    implementation(projects.lib.compose)
+    implementation(projects.lib.kotlin)
+    implementation(projects.lib.native)
+    implementation(projects.lib.snygg)
 
     testImplementation(libs.kotlin.test.junit5)
     androidTestImplementation(libs.androidx.test.ext)
     androidTestImplementation(libs.androidx.test.espresso.core)
 }
 
-fun getGitCommitHash(short: Boolean = false): String {
+fun getGitCommitHash(short: Boolean = false): Provider<String> {
     if (!File(".git").exists()) {
-        return "null"
+        return providers.provider { "null" }
     }
 
-    val stdout = ByteArrayOutputStream()
-    exec {
+    val execProvider = providers.exec {
         if (short) {
             commandLine("git", "rev-parse", "--short", "HEAD")
         } else {
             commandLine("git", "rev-parse", "HEAD")
         }
-        standardOutput = stdout
     }
-    return stdout.toString().trim()
+    return execProvider.standardOutput.asText.map { it.trim() }
 }

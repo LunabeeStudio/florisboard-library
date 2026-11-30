@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 /*
  * Copyright (C) 2025 The FlorisBoard Contributors
  *
@@ -14,20 +16,24 @@
  * limitations under the License.
  */
 
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     id(libs.plugins.agp.library.get().pluginId)
     id(libs.plugins.kotlin.android.get().pluginId)
     `lunabee-publish`
 }
 
+val projectMinSdk: String by project
+val projectCompileSdk: String by project
+
 version = Versions.fullVersion
 description = "FlorisBoard native library"
 group = "studio.lunabee.florisboard"
 
-val projectMinSdk: String by project
-val projectCompileSdk: String by project
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
 
 android {
     namespace = "org.florisboard.libnative"
@@ -83,12 +89,6 @@ android {
             version = tools.versions.cmake.get()
             path("src/main/rust/CMakeLists.txt")
         }
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 

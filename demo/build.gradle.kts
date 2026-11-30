@@ -18,7 +18,6 @@
 @file:Suppress("DSL_SCOPE_VIOLATION")
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.io.ByteArrayOutputStream
 
 plugins {
     id(libs.plugins.agp.application.get().pluginId)
@@ -50,7 +49,7 @@ android {
         versionCode = projectVersionCode.toInt()
         versionName = projectVersionName.substringBefore("-")
 
-        buildConfigField("String", "BUILD_COMMIT_HASH", "\"${getGitCommitHash()}\"")
+        buildConfigField("String", "BUILD_COMMIT_HASH", "\"${getGitCommitHash().get()}\"")
 
         sourceSets {
             maybeCreate("main").apply {
@@ -78,7 +77,7 @@ android {
     buildTypes {
         named("debug") {
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug+${getGitCommitHash(short = true)}"
+            versionNameSuffix = "-debug+${getGitCommitHash(short = true).get()}"
 
             isDebuggable = true
             isJniDebuggable = false
@@ -131,19 +130,17 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.core)
 }
 
-fun getGitCommitHash(short: Boolean = false): String {
+fun getGitCommitHash(short: Boolean = false): Provider<String> {
     if (!File(".git").exists()) {
-        return "null"
+        return providers.provider { "null" }
     }
 
-    val stdout = ByteArrayOutputStream()
-    exec {
+    val execProvider = providers.exec {
         if (short) {
             commandLine("git", "rev-parse", "--short", "HEAD")
         } else {
             commandLine("git", "rev-parse", "HEAD")
         }
-        standardOutput = stdout
     }
-    return stdout.toString().trim()
+    return execProvider.standardOutput.asText.map { it.trim() }
 }
