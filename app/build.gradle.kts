@@ -65,6 +65,7 @@ android {
         minSdk = projectMinSdk.toInt()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles("consumer-rules.pro")
 
         val appId = "dev.patrickgold.florisboard"
         manifestPlaceholders["applicationId"] = appId
