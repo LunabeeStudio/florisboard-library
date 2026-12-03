@@ -63,3 +63,7 @@ debug/
 target/
 **/*.rs.bk
 *.pdb
+
+# whackagent run reports (local)
+.lunabee/agents/reports/*
+!.lunabee/agents/reports/.gitkeep
