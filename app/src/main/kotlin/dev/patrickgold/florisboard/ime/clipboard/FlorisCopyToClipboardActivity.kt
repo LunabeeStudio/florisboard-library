@@ -118,12 +118,14 @@ class FlorisCopyToClipboardActivity : ComponentActivity() {
             error = CopyToClipboardError.TYPE_NOT_SUPPORTED_ERROR
             return
         }
-        bitmap = uriToBitmap(uri)
+        bitmap = copySharedImage(
+            uri = uri,
+            setPrimaryClip = { clipboardManager.setPrimaryClip(ClipData.newUri(contentResolver, "image", it)) },
+            decode = ::uriToBitmap,
+        ).getOrThrow()
     }
 
     private fun uriToBitmap(uri: Uri): Bitmap {
-        val clip = ClipData.newUri(contentResolver, "image", uri)
-        clipboardManager.setPrimaryClip(clip)
         return if (AndroidVersion.ATLEAST_API28_P) {
             val source = ImageDecoder.createSource(contentResolver, uri)
             ImageDecoder.decodeBitmap(source)
