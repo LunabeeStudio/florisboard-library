@@ -16,11 +16,20 @@
 
 package dev.patrickgold.florisboard.ime.clipboard
 
+import java.io.IOException
+
 internal inline fun <U, B : Any> copySharedImage(
     uri: U,
     setPrimaryClip: (U) -> Unit,
     decode: (U) -> B,
 ): Result<B> {
+    val bitmap = try {
+        decode(uri)
+    } catch (e: IOException) {
+        return Result.failure(e)
+    } catch (e: SecurityException) {
+        return Result.failure(e)
+    }
     setPrimaryClip(uri)
-    return Result.success(decode(uri))
+    return Result.success(bitmap)
 }

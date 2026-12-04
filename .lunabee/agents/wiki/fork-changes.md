@@ -53,6 +53,9 @@ Put new host behavior in host or `:demo` module, not upstream files.
   `lib/compose/.../Resources.kt` too.
 - **R8** — `app/consumer-rules.pro` keeps enum names for type-safe nav routes + `RoutesConsumerRulesTest`
   (PR #10). See [[settings-prefs]].
+- **Copy to clipboard** — `FlorisCopyToClipboardActivity` decodes shared image before setting clip; unreadable
+  URI (`IOException`, `SecurityException`) shows unknown error instead of crashing in `onCreate`
+  (`copySharedImage` + `SharedImageTest`).
 
 ## Build changes
 
@@ -95,7 +98,7 @@ from upstream release commit directly.
    `FlorisManager`.
 4. Keep plugin `id(...)` style, JVM 17, `lunabee-publish` plugin and `version/description/group` blocks in every module.
 5. Bump `buildSrc/src/main/kotlin/Versions.kt`: `florisVersion` = upstream version. Increment `lunabeeVersion`;
-   never reset (0.5.0-1.0.5, 0.5.1-1.0.6, 0.5.2-1.0.7, then 1.0.8 for PR #10). Bump on every published fix too.
+   never reset (0.5.0-1.0.5, 0.5.1-1.0.6, 0.5.2-1.0.7, then 1.0.8 for PR #10, 1.0.9 for copy to clipboard fix). Bump on every published fix too.
 6. Fix fallout (v0.5.2 needed: `providers.exec` for git hash since Gradle 9.2 removed `exec`;
    `SnyggThemeTest` color schemes).
 7. Build `:demo`, run unit tests (incl. `RoutesConsumerRulesTest`). Check in demo: hooks, force night,

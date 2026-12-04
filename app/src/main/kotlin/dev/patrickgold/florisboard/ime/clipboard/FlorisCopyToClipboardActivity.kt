@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.apptheme.FlorisAppTheme
+import dev.patrickgold.florisboard.lib.devtools.flogWarning
 import dev.patrickgold.jetpref.datastore.model.observeAsState
 import org.florisboard.lib.android.AndroidClipboardManager
 import org.florisboard.lib.android.AndroidVersion
@@ -118,11 +119,16 @@ class FlorisCopyToClipboardActivity : ComponentActivity() {
             error = CopyToClipboardError.TYPE_NOT_SUPPORTED_ERROR
             return
         }
-        bitmap = copySharedImage(
+        copySharedImage(
             uri = uri,
             setPrimaryClip = { clipboardManager.setPrimaryClip(ClipData.newUri(contentResolver, "image", it)) },
             decode = ::uriToBitmap,
-        ).getOrThrow()
+        ).onSuccess {
+            bitmap = it
+        }.onFailure {
+            flogWarning { "Cannot read the shared image: $it" }
+            error = CopyToClipboardError.UNKNOWN_ERROR
+        }
     }
 
     private fun uriToBitmap(uri: Uri): Bitmap {
