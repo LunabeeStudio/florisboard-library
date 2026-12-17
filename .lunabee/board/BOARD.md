@@ -61,7 +61,7 @@ A claim is a lock: one holder per ticket and phase. It moves the card, assigns y
 .lunabee/board/lb-board release OS6-12 coding --reset-to todo --reason "parked"
 ```
 
-In Claude Code, `/lb-board-claim` and `/lb-board-start` do the same.
+In Claude Code, `/lb-board:lb-board claim` and `/lb-board:lb-board start` do the same.
 
 What a claim needs:
 - `gh` logged in;
@@ -88,6 +88,9 @@ How a claim ends:
 The spec is a Markdown file named after the ticket, `docs/specs/OS6-12-<slug>.md`. Push it on a branch that
 names the ticket. Write it in one go, then push: the push moves the card to `grilled` and drops your `grilling`
 claim.
+
+Start from the whole card. `get OS6-12` prints its `description` in Markdown, every point, link and image of it;
+`summary` is its first line only. The spec covers each point the description states, or says why it drops one.
 
 ```markdown
 # Login with Google
@@ -144,6 +147,9 @@ Other repositories share this Plane project. Each ticket belongs to exactly one 
 - Its tickets are the parent's children.
 - Turn a ticket into a sprint with `split OS6-12`. Add tickets with `create --sprint <name>` or
   `set-field OS6-12 sprint <name>`.
+- If sprints have a branch (`PLANE_SPRINT_PREFIX`), the PR of `<prefix><name>` moves the sprint root:
+  - to `Review` when it opens;
+  - back to `Todo` when it closes without merging.
 - The sprint root moves to `Done` on its own when the sprint lands:
   - if sprints have a branch (`PLANE_SPRINT_PREFIX`), when that branch's PR merges;
   - otherwise, when its last ticket lands.
@@ -169,7 +175,7 @@ Other repositories share this Plane project. Each ticket belongs to exactly one 
 | You want to | Run |
 |---|---|
 | see the board | `list [--state todo,grilled] [--mine] [--sprint <name>] [--milestone <name>] [--all] [--all-repos]` |
-| read one ticket | `get OS6-12` |
+| read one ticket, its whole description included | `get OS6-12` |
 | create a card | `create --title "…" --summary "…" [--priority high] [--assignee <name>] [--sprint <name>] [--milestone <name>] [--repo <label>]` |
 | reorder | `move OS6-12 --top\|--bottom\|--before OS6-3\|--after OS6-3` |
 | sprint, milestone, repository | `split OS6-12` · `set-field OS6-12 sprint\|milestone\|repo <value>` · `milestones` · `create-milestone <name>` · `close-milestone <name>` |
